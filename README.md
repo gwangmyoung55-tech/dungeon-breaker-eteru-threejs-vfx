@@ -1,13 +1,15 @@
-# 던전 브레이커 · Eteru 각성기 · 보스 효과
+# 던전 브레이커 · Eteru 각성기 · 보스 · 스킬 효과
 
-HTML5 캔버스 2D 횡스크롤 액션 RPG **던전 브레이커**에 [Eteru-ThreeJS-VFX](NOTICE-eteru.md)로 뽑은 각성기 · 보스 공격 효과를 넣은 판이에요.
+HTML5 캔버스 2D 횡스크롤 액션 RPG **던전 브레이커**에 [Eteru-ThreeJS-VFX](NOTICE-eteru.md)로 뽑은 각성기 · 보스 공격 · 일반 스킬 효과를 넣은 판이에요.
 빌드 없이 `index.html`을 웹 서버로 열면 돼요 (예: `python3 -m http.server`).
 
 ![광검사 각성기 비교](docs/images/heavy-before-after.gif)
 
 ![보스 공격 비교](docs/images/boss-before-after.png)
 
-각성기와 보스 공격 효과 모두 공개 게임(Claude 링크 · github.io)에 들어가 있어요.
+![스킬 비교](docs/images/skill-before-after.png)
+
+각성기와 보스 공격 효과는 공개 게임(Claude 링크 · github.io)에 들어가 있어요. 일반 스킬 효과는 비공개 시험판에서 확인하는 중이에요.
 
 ## 어디에 뭐가 있나
 | 자리 | 내용 |
@@ -15,6 +17,7 @@ HTML5 캔버스 2D 횡스크롤 액션 RPG **던전 브레이커**에 [Eteru-Thr
 | `index.html` · `js/` · `img/` · `fonts/` | 게임 (공개판과 같은 내용) |
 | `js/etefx.js` · `js/awk.js` | 각성기 효과 그리기 · 직업마다의 연출 |
 | `js/bossfx.js` | 보스 공격 효과 (보스를 지켜보며 그리기만 해요) |
+| `js/skillfx.js` | 일반 스킬 효과 (주인공의 스킬 진행을 지켜보며 그리기만 해요) |
 | `img/ete/` | Eteru로 뽑은 도트 효과 그림 |
 | `docs/` | 설계 글 · 비교 그림 |
 | `tools/` | 아래 도구 |
@@ -27,7 +30,8 @@ HTML5 캔버스 2D 횡스크롤 액션 RPG **던전 브레이커**에 [Eteru-Thr
 - `tools/grid.py` · `strip.py`: 찍은 그림을 한 장으로 모으기
 - `tools/etebake.mjs` · `etebake.json` · `etesheet.py`: Eteru 효과를 직업 색으로 뽑아 도트 시트로 만들기
 - `tools/bossrun.sh` · `bossshot.cjs` · `bosscmp.py` · `bossgrid.py`: 보스 공격 63가지를 찍고, 체력 · 자리 · 난수 흐름이 원본과 같은지 비교
-- `tools/maketrial.py`: 직업 버튼이 있는 시험판 만들기 (`boss`를 붙이면 보스 시험판)
+- `tools/skrun.sh` · `skshot.cjs` · `skgrid.py`: 갈래 9 × 스킬 11 = 99가지를 찍고 원본과 흐름 비교 (비교는 `bosscmp.py`)
+- `tools/maketrial.py`: 직업 버튼이 있는 시험판 만들기 (`boss`를 붙이면 보스, `skill`을 붙이면 스킬 시험판)
 
 ## 지킬 것
 - 피해 · 판정 · 시간은 바꾸지 않아요. 고친 뒤 `cmp.py`로 확인해요.
