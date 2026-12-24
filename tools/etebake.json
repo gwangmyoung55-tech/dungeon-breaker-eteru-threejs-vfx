@@ -1,0 +1,15 @@
+{
+"slash_wind":{"id": 268, "col": ["#0a5f9a", "#5fc8ff", "#e6f8ff"], "t": [0, 0.72], "n": 10, "px": 128, "sat": 1.4},
+"slash_shade":{"id": 252, "col": ["#4a1fb0", "#8a4aff", "#e6dcff"], "t": [0, 0.72], "n": 10, "px": 128, "sat": 1.4},
+"slash_frenzy":{"id": 252, "col": ["#8a0a12", "#ff2a2a", "#ffd8c8"], "t": [0, 0.72], "n": 10, "px": 128, "sat": 1.9},
+"nova_wind":{"id": 641, "col": ["#0a5f9a", "#5fc8ff", "#e6f8ff"], "t": [0.8, 0.94], "n": 10, "px": 160, "edge": 1, "sat": 1.4},
+"nova_shade":{"id": 752, "col": ["#2a1060", "#8a4aff", "#e6dcff"], "t": [0.8, 0.94], "n": 10, "px": 160, "edge": 1, "sat": 1.4},
+"nova_frenzy":{"id": 641, "col": ["#6a0610", "#ff2a2a", "#ffd8c8"], "t": [0.8, 0.94], "n": 10, "px": 160, "edge": 1, "sat": 1.9},
+"charge_shade":{"id": 752, "col": ["#2a1060", "#8a4aff", "#e6dcff"], "t": [0, 0.72], "n": 14, "px": 128, "sat": 1.4},
+"charge_frenzy":{"id": 641, "col": ["#6a0610", "#ff2a2a", "#ffd8c8"], "t": [0, 0.72], "n": 14, "px": 128, "sat": 1.9},
+"beam_bow":{"id": 665, "col": ["#1f8a3a", "#7fe060", "#f0ffe0"], "t": [0.1, 0.26], "n": 10, "px": 160},
+"boom_xbow":{"id": 332, "col": ["#c83c0a", "#ff8a24", "#fff0b0"], "t": [0, 0.8], "n": 14, "px": 112},
+"heavy_blast":{"id": 381, "col": ["#8a1a08", "#ff6a18", "#ffd860"], "t": [0.01, 0.56], "n": 20, "px": 224, "sat": 1, "pal": 128, "edge": 1},
+"heavy_pop":{"id": 327, "col": ["#c83208", "#ff8a1c", "#fff0a0"], "t": [0.01, 0.5], "n": 12, "px": 112, "sat": 1.15},
+"heavy_pillar":{"id": 409, "col": ["#d83a0a", "#ff8c1a", "#fff2a8"], "t": [0.02, 0.95], "n": 14, "px": 160, "sat": 1.1}
+}
