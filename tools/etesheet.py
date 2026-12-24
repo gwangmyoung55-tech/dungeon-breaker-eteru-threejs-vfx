@@ -3,7 +3,9 @@ import sys,os,json
 from PIL import Image,ImageEnhance,ImageChops,ImageDraw,ImageFilter
 src,out=sys.argv[1:3];os.makedirs(out,exist_ok=True);L=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'etebake.json')));T={}
 LV=[0]*22+[60]*34+[120]*44+[190]*60+[255]*96   # 투명도 다섯 단계 (번진 빛이 띠로 보이게)
+only=sys.argv[3].split(',') if len(sys.argv)>3 else None   # 셋째 값: 이 이름들만
 for k,q in L.items():
+  if only and k not in only: continue
   p,n=q['px'],q['n'];b=open(f'{src}/{k}.rgba','rb').read();N=(2*p)**2*4;F=[]
   for i in range(n):
     m=Image.frombytes('RGBA',(2*p,2*p),b[i*N:(i+1)*N]).convert('RGBa').resize((p,p),Image.BOX).convert('RGBA')

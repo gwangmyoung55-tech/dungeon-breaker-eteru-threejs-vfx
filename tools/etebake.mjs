@@ -5,6 +5,6 @@ const L=JSON.parse(readFileSync(new URL('./etebake.json',import.meta.url)))
 const {createRenderer}=await import(R+'mcp/render/browser.mjs'),api=await import(R+'src/api/index.js'),{byId}=await import(R+'src/catalog/collection.js')
 const r=createRenderer({root:R,profiles:O+'/prof_'+only.split(',')[0],log:()=>{}})
 for(const k of only.split(',')){const q=L[k],s=api.stateOf(byId.get(q.id));s.colors=q.col;const d=s.duration/((s.rate||1)*(s.energy||1))
- const f=await r.render({doc:null,settings:s,times:Array.from({length:q.n},(_,i)=>d*(q.t[0]+(q.t[1]-q.t[0])*(i+.5)/q.n)),width:q.px*2,height:q.px*2,transparent:true})
+ const f=await r.render({doc:null,settings:s,times:Array.from({length:q.n},(_,i)=>d*(q.ts?q.ts[i]:q.t[0]+(q.t[1]-q.t[0])*(i+.5)/q.n)),width:q.px*2,height:q.px*2,transparent:true})
  writeFileSync(`${O}/${k}.rgba`,Buffer.concat(f.map(x=>Buffer.from(x.data))));console.log(k,d.toFixed(2))}
 await r.close()
