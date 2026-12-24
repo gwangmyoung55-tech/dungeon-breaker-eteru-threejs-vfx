@@ -7,12 +7,12 @@ HTML5 캔버스 2D 횡스크롤 액션 RPG **던전 브레이커**에 [Eteru-Thr
 
 ![보스 공격 비교](docs/images/boss-before-after.png)
 
-보스 공격 효과는 아직 시험판이에요. 공개 게임에는 각성기 효과까지만 들어가 있어요.
+각성기와 보스 공격 효과 모두 공개 게임(Claude 링크 · github.io)에 들어가 있어요.
 
 ## 어디에 뭐가 있나
 | 자리 | 내용 |
 |---|---|
-| `index.html` · `js/` · `img/` · `fonts/` | 게임 (공개판 + 보스 공격 효과) |
+| `index.html` · `js/` · `img/` · `fonts/` | 게임 (공개판과 같은 내용) |
 | `js/etefx.js` · `js/awk.js` | 각성기 효과 그리기 · 직업마다의 연출 |
 | `js/bossfx.js` | 보스 공격 효과 (보스를 지켜보며 그리기만 해요) |
 | `img/ete/` | Eteru로 뽑은 도트 효과 그림 |
