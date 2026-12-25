@@ -9,7 +9,7 @@ HTML5 캔버스 2D 횡스크롤 액션 RPG **던전 브레이커**에 [Eteru-Thr
 
 ![스킬 비교](docs/images/skill-before-after.png)
 
-각성기와 보스 공격 효과는 공개 게임(Claude 링크 · github.io)에 들어가 있어요. 일반 스킬 효과는 비공개 시험판에서 확인하는 중이에요.
+각성기 · 보스 공격 · 일반 스킬 효과 모두 공개 게임(Claude 링크 · github.io)에 들어가 있어요.
 
 ## 어디에 뭐가 있나
 | 자리 | 내용 |
