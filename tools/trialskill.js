@@ -3,7 +3,7 @@ writeSave = () => {};
 const TRIAL = { old: false, cur: null, i: 0, at: 0, L: [] };
 { const a = skTick; skTick = () => { if (TRIAL.old) { SKX = []; SK_WAS = {}; SK_SEEN = new WeakMap(); BF_STAR = new WeakSet(); } else a(); }; }
 {
-  const L = [['풍검사', 'aren', 'wind', '#8fe0ff'], ['중검사', 'aren', 'heavy', '#ffb04a'], ['영검객', 'mujin', 'shade', '#c79aff'], ['광검사', 'mujin', 'frenzy', '#ff8a7a'], ['신궁', 'serin', 'bow', '#a8f08a'], ['석궁사', 'serin', 'xbow', '#ffd06a']];
+  const L = [['풍검사', 'aren', 'wind', '#8fe0ff'], ['광검사', 'aren', 'heavy', '#ffb04a'], ['영검객', 'mujin', 'shade', '#c79aff'], ['광도객', 'mujin', 'frenzy', '#ff8a7a'], ['명궁', 'serin', 'bow', '#a8f08a'], ['석궁사', 'serin', 'xbow', '#ffd06a']];
   const st = document.createElement('style'), bar = document.createElement('div'), row = document.createElement('div'); bar.id = 'trial'; row.id = 'trialRow';
   st.textContent = '#trial,#trialRow{position:fixed;z-index:50;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#trial{left:0;right:0;bottom:0;padding:8px;background:rgba(6,18,16,.92)}#trialRow{left:0;right:0;top:0;padding:6px;pointer-events:none}#trial button,#trialRow button{font:700 14px Galmuri11,sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #4a7a6c;background:#17342e;color:#e8f4ee;cursor:pointer;pointer-events:auto}#trialName{font:700 16px Galmuri11,sans-serif;color:#fff0c0;background:rgba(6,18,16,.85);border-radius:8px;padding:10px 14px}#trial p{width:100%;text-align:center;margin:0 0 2px;color:#e8f4ee;font:700 14px Galmuri11,sans-serif}#trial.hide,#trialRow.hide{display:none}';
   document.head.append(st); const btn = (t, f, to) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = f; to.append(b); return b; };
