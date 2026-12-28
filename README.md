@@ -33,6 +33,8 @@ HTML5 캔버스 2D 횡스크롤 액션 RPG **던전 브레이커**에 [Eteru-Thr
 - `tools/skrun.sh` · `skshot.cjs` · `skgrid.py`: 갈래 9 × 스킬 11 = 99가지를 찍고 원본과 흐름 비교 (비교는 `bosscmp.py`)
 - `tools/maketrial.py`: 직업 버튼이 있는 시험판 만들기 (`boss`를 붙이면 보스, `skill`을 붙이면 스킬 시험판)
 
+- `tools/polish_chars.py` · `polish_spots.json`: 캐릭터 그림 다듬기 (직업마다 색 맞추기 · 마지막 칸의 얼룩 · 적 그림의 분홍 배경 찌꺼기와 구멍). 원본 커밋에서 다시 만들어요. [비교 그림](docs/images/character-before-after.png)
+
 ## 지킬 것
 - 피해 · 판정 · 시간은 바꾸지 않아요. 고친 뒤 `cmp.py`로 확인해요.
 - 효과 그림을 못 읽으면 예전 효과가 나와야 해요.
