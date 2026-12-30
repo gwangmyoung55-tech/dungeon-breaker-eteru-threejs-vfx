@@ -653,6 +653,7 @@ function drawItem(it, cam, t) {
   }
 }
 function drawMinimap() {
+  if (G.duel) return;
   if (G.tower) {   // 탑: 지도 대신 층 · 최고 기록 · 이번에 얻은 정수
     const T = G.tower, R = TRULES[T.rule], x = W - 196, y = 48;
     rr(x, y, 184, R ? 66 : 48, 8, 'rgba(3,10,8,.72)'); ctx.textAlign = 'left'; ctx.font = `bold 13px ${FONT}`; ctx.fillStyle = '#c89cff'; ctx.fillText(`${T.f}층  ·  최고 ${Math.max(slot().tower || 0, 0)}층`, x + 10, y + 20);
@@ -1238,7 +1239,7 @@ function drawHUD(t) {
     ctx.save(); ctx.translate(cx, 458); ctx.scale(s2, s2); ctx.textAlign = 'center';
     bigText(`연계 ×${p.chain + 1}  피해 +${Math.round((chainMul(p) - 1) * 100)}%`, 0, 0, 15, '#ffcf6a'); ctx.restore();
   }
-  ['hp', 'mp'].forEach((t, i) => {
+  if (!G.duel) ['hp', 'mp'].forEach((t, i) => {
     const P = POT[t], n = slot().pot[t], x = 672 + i * 56, y = 482, sz = 44;
     rr(x, y, sz, sz, 8, '#050c0a'); rr(x + 2, y + 2, sz - 4, sz - 4, 7, n ? '#2a2318' : '#171512');
     potionIcon(x + sz / 2, y + sz / 2 + 2, t === 'hp' ? '#ff5a4a' : '#4aa8ff', n ? 1 : .35);
@@ -1248,9 +1249,10 @@ function drawHUD(t) {
     ctx.textAlign = 'right'; ctx.font = 'bold 12px "Galmuri11",sans-serif'; ctx.fillStyle = n ? '#fff' : '#ff8a7a'; ctx.fillText('×' + n, x + sz - 4, y + sz - 4);
   });
   ctx.textAlign = 'left'; ctx.font = `bold 20px ${FONT}`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.6)';
-  const dojo = DUNGEON.special === 'dojo', T = G.tower, wl = dojo ? `전직 체험 · ${jobName()}` : T ? `도전의 탑  ${T.f}층${TRULES[T.rule] ? '  · ' + TRULES[T.rule].n : ''}${T.f % 5 === 0 ? '  · 보스' : ''}` : `${DUNGEON.name}${DIFF.id === 'n' ? '' : ' · ' + DIFF.name}  ${G.rooms.filter(r => r.cleared).length} / ${G.rooms.length}`;
+  const dojo = DUNGEON.special === 'dojo', T = G.tower, wl = G.duel ? '결투장' : dojo ? `전직 체험 · ${jobName()}` : T ? `도전의 탑  ${T.f}층${TRULES[T.rule] ? '  · ' + TRULES[T.rule].n : ''}${T.f % 5 === 0 ? '  · 보스' : ''}` : `${DUNGEON.name}${DIFF.id === 'n' ? '' : ' · ' + DIFF.name}  ${G.rooms.filter(r => r.cleared).length} / ${G.rooms.length}`;
   ctx.strokeText(wl, 18, 34); ctx.fillStyle = dojo ? jobColor() : '#ffe9c4'; ctx.fillText(wl, 18, 34);
-  const tm = dojo ? `초당 피해 ${dojoDps().toLocaleString()}   ·   C 갈래 바꾸기` : `${Math.floor(G.playT / 60)}:${String(Math.floor(G.playT % 60)).padStart(2, '0')}${G.scr && Object.keys(G.scr).length ? '   ·   주문서 ' + SCROLLS.filter(q => G.scr[q.id]).map(q => q.name.replace('의 주문서', '')).join(' · ') : ''}${memMark()}${voidMark()}`;
+  if (G.duel) drawDuelHud();
+  const tm = G.duel ? '' : dojo ? `초당 피해 ${dojoDps().toLocaleString()}   ·   C 갈래 바꾸기` : `${Math.floor(G.playT / 60)}:${String(Math.floor(G.playT % 60)).padStart(2, '0')}${G.scr && Object.keys(G.scr).length ? '   ·   주문서 ' + SCROLLS.filter(q => G.scr[q.id]).map(q => q.name.replace('의 주문서', '')).join(' · ') : ''}${memMark()}${voidMark()}`;
   ctx.font = 'bold 15px "Galmuri11",sans-serif'; ctx.strokeText(tm, 18, 56); ctx.fillStyle = '#cfe0d8'; ctx.fillText(tm, 18, 56);
   const boss = G.enemies.find(e => isBoss(e) && !e.dead);
   if (boss) {

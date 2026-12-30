@@ -1137,6 +1137,7 @@ function hurtPlayer(dmg, dir, down) {
   if (jobIs('heavy') && p.state === 'move' && p.move && MOVES[p.move].skill && p.hp > 0) { // 철갑: 안 밀린다
     G.nums.push({ wx: p.x, wy: p.y - p.z - 110, v: '철갑', t: 0, c: '#ffb05a', small: true }); sfx('block'); return true;
   }
+  if (G.duel && !CUR_E && !down && p.hp > 0 && duelFlinch()) return true;   // 결투: 화살은 잠깐에 한 번만 멈칫
   p.move = null; p.vy = 0; p.chain = 0;
   if (down || p.hp <= 0) { p.state = 'down'; p.st = 0; p.vx = dir * 260; p.vz = Math.max(p.vz, 380); }
   else { p.state = 'hurt'; p.st = 0; p.stunT = .32; p.vx = dir * 200; windPushK(p, dir); }   // 바람 기사 찌르기는 크게 밀려요 (storm.js)
