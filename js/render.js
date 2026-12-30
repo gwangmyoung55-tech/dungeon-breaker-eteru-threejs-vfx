@@ -474,6 +474,7 @@ function enemyFrame0(e, t) {
   return ['idle', 0];
 }
 function drawEnemy(e, cam, t) {
+  if (e.t === 'duel') { drawDuelFoe(e, cam, t); return; }   // 결투장 분신 (duel.js)
   if (e.diveT > 0 && !e.dead) {   // 숨은 돌격 상어: 그림이 있으면 'dive' 줄(웅크림 → 반쯤 잠김 → 지느러미만), 없으면 도형 지느러미 (water.js)
     const Rw = SHEETS['e_' + e.t], pr = ETYPES[e.t].charge.prep;
     if (Rw && Rw.dive && imgReady('e_' + e.t)) { const k = 1 - e.diveT / pr; drawHeroSprite('e_' + e.t, ['dive', k < .2 ? 0 : k < .4 ? 1 : 2], e.x - cam, e.y, e.face, 1, e.flash > 0, null, 0, 1); return; }
@@ -1325,6 +1326,7 @@ function drawKeys(y0) {
   });
 }
 function drawEnd(t) {
+  if (G.duel) { drawDuelEnd(t); return; }
   const a = clamp(G.endT / .6, 0, 1); ctx.save(); ctx.globalAlpha = a; panel(.62); ctx.textAlign = 'center';
   if (G.mode === 'clear' && G.result.job) {
     const b = G.result.job, s = 1 + Math.max(0, .7 - G.endT) * 1.2;
