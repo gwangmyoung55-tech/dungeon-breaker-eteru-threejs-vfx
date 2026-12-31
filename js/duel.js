@@ -8,10 +8,10 @@ function duelStart(foe, onEnd) { DUEL_NOW = { foe, onEnd }; newGame(JOB_DG.duel)
 // newGame 끝에서: 체력을 결투용으로 바꾸고 첫 판을 열어요
 function duelBegin() {
   if (DUNGEON.special !== 'duel' || !DUEL_NOW) return;
-  const me = duelStats(duelSnap(slot())), foe = DUEL_NOW.foe, st = duelStats(foe.f);
-  CFG.player.hp = Math.round(CH.stats.hp * me.hp * DUEL.hpK);
-  const e = makeEnemy('duel', 0, 0); e.maxHp = Math.round(CHARS[foe.f.cls].stats.hp * st.hp * DUEL.hpK);
-  G.duel = { foe, me, st, e, onEnd: DUEL_NOW.onEnd, L: [], t: DUEL.T, ph: 'ready', phT: 0, awkMe: false, awkFoe: false, awkD: 0, res: '', inK: me.atk / atkMul() * st.def * DUEL.dmgK };
+  const me = duelStats(duelSnap(slot())), foe = DUEL_NOW.foe, st = duelStats(foe.f), hk = duelHpK(me, st);
+  CFG.player.hp = Math.round(CH.stats.hp * me.hp * hk);
+  const e = makeEnemy('duel', 0, 0); e.maxHp = Math.round(CHARS[foe.f.cls].stats.hp * st.hp * hk);
+  G.duel = { foe, me, st, e, onEnd: DUEL_NOW.onEnd, L: [], t: DUEL.T, ph: 'ready', phT: 0, awkMe: false, awkFoe: false, awkD: 0, res: '', inK: me.atk / atkMul() * me.norm * st.def * DUEL.dmgK };
   G.enemies = [e]; G.p.awk = 0; e.awk = 0; duelReset();
 }
 // 새 판: 둘 다 제자리 · 체력 가득. 각성 게이지는 이어져요
@@ -19,13 +19,19 @@ function duelReset() {
   const D = G.duel, p = G.p, e = D.e; for (const k of ['projs', 'zones', 'pz', 'echo', 'tw', 'sum', 'traps', 'smoke', 'sticky', 'zaps', 'stuck']) G[k] = []; G.link = null; G.awk = null; G.awkFx = []; G.combo = 0; G.slowT = 0;
   Object.assign(p, { x: RW / 2 - 230, y: DOOR_Y, z: 0, vx: 0, vy: 0, vz: 0, face: 1, state: 'idle', st: 0, move: null, hp: CFG.player.hp, mp: CFG.player.mp, inv: 0, dodgeCd: 0, airCd: 0, chain: 0, stunT: 0, lockT: 0, freeT: 0, chillT: 0, burnT: 0, jd: 0, running: 0, bufSk: null, bufAtk: 0 }); for (const k in p.cds) p.cds[k] = 0;
   Object.assign(e, { x: RW / 2 + 230, y: DOOR_Y, z: 0, vx: 0, vy: 0, vz: 0, face: -1, state: 'idle', st: 0, move: null, hp: e.maxHp, inv: 0, dead: false, jug: 0, jugMsg: false, bounced: false, relift: false, downHits: 0, root: 0, vulnK: 0, markT: 0, thrown: null, poison: null, lockT: 0, freeT: 0, flash: 0 }); duelFoeReset(e);
-  Object.assign(D, { t: DUEL.T, ph: 'ready', phT: 0 }); G.bannerText = `${D.L.length + 1}판`; G.waveBanner = DU_READY; G.camX = clamp(RW / 2 - W / 2, 0, RW - W); sfx('gate');
+  Object.assign(D, { t: DUEL.T, ph: 'ready', phT: 0, took: { me: [], foe: [] } }); G.bannerText = `${D.L.length + 1}판`; G.waveBanner = DU_READY; G.camX = clamp(RW / 2 - W / 2, 0, RW - W); sfx('gate');
 }
 const duelOff = () => !!G.duel && G.duel.ph !== 'fight';   // 싸우는 중이 아님: 아무도 안 다치고 못 움직여요
 // 주인공 → 분신 피해 (hitEnemy): 배수 절반 · 각성기는 한 번에 최대 체력의 35%까지
 function duelIn(e, m, dmg) {
-  const D = G.duel; dmg = Math.max(1, Math.round(dmg * D.inK)); if (!(G.awk || m === AWK_HIT || m === AWK_FIN)) return dmg;
+  const D = G.duel; dmg = Math.max(1, Math.round(dmg * D.inK)); if (!(G.awk || m === AWK_HIT || m === AWK_FIN)) return duelCap('foe', dmg);
   dmg = Math.min(dmg, Math.max(0, Math.floor(e.maxHp * DUEL.awkCap) - D.awkD)); D.awkD += dmg; return dmg;
+}
+// 1초 동안 깎이는 양은 최대 체력의 DUEL.burst까지: 장비 차이가 커도 한두 방에 안 끝나요 (각성기는 따로 정해요)
+function duelCap(who, dmg) {
+  const D = G.duel, e = D.e; if (who === 'me' && e.state === 'awk') return dmg;
+  const L = D.took[who] = D.took[who].filter(q => q[0] > G.playT - 1), left = (who === 'me' ? CFG.player.hp : e.maxHp) * DUEL.burst - L.reduce((a, q) => a + q[1], 0);
+  dmg = Math.max(1, Math.min(dmg, Math.floor(left))); L.push([G.playT, dmg]); return dmg;
 }
 function duelRoundEnd() {
   const D = G.duel, e = D.e, p = G.p, r = duelRound(Math.max(0, p.hp) / CFG.player.hp, Math.max(0, e.hp) / e.maxHp);
@@ -51,7 +57,7 @@ const duelRange = () => G.duel.foe.f.cls === 'serin';   // 멀리서 쏘는 상�
 const duelRaw = x => x * G.duel.st.atk * G.duel.me.def * DUEL.dmgK / (MON.dmg * DIFF.dmg * defMul());
 function duelDmg(m, base = m.dmg) {
   const S = G.duel.st, id = G.duel.e.move, lv = m.skill ? G.duel.foe.f.skl[id] || 1 : 1;
-  return duelRaw(base * (duelRange() ? DF.shotK : DF.melee) * (m.dk || 1) * (m.skill ? (1 + .15 * (lv - 1)) * (1 + S.gs.skill / 100) : 1 + S.gs.basic / 100) * (Math.random() * 100 < S.crit ? 1 + S.critD / 100 : 1) * (.9 + Math.random() * .2));
+  return duelRaw(base * S.norm * (duelRange() ? DF.shotK : DF.melee) * (m.dk || 1) * (m.skill ? (1 + .15 * (lv - 1)) * (1 + S.gs.skill / 100) : 1 + S.gs.basic / 100) * (Math.random() * 100 < S.crit ? 1 + S.critD / 100 : 1) * (.9 + Math.random() * .2));
 }
 function duelHurt(dmg, dir, down) { if (!hurtPlayer(dmg, dir, down)) return false; const e = G.duel.e; e.hitAny = true; e.awk = Math.min(100, e.awk + 5); return true; }
 // 화살 멈칫은 DF.flinch초에 한 번 (쏟아지는 화살에 밀려 못 다가가는 일이 없게). true면 피해만 받아요

@@ -1130,6 +1130,7 @@ function hurtPlayer(dmg, dir, down) {
   if (hasU('thorn')) thornBurst(p);
   dmg = riftHurt(p, dmg);   // 균열 바위 4세트 (brain.js)
   dmg = mythHurt(p, dmg); if (dmg <= 0) { G.hitstop = Math.max(G.hitstop, .04); sfx('block'); return false; }   // 수호 보호막이 다 막음
+  if (G.duel) dmg = duelCap('me', dmg);   // 결투: 1초에 깎이는 양 (duel.js)
   if (hasAf(CUR_E, 'vamp') && !CUR_E.dead) { const h = Math.round(CUR_E.maxHp * .06); CUR_E.hp = Math.min(CUR_E.maxHp, CUR_E.hp + h); G.nums.push({ wx: CUR_E.x, wy: CUR_E.y - 100, v: '+' + h, t: 0, c: '#ff7ab0', small: true }); }
   p.hp = Math.max(voidMinHp(), p.hp - dmg); mythAfterHurt(p); petHurt(p); G.hitsTaken++; G.flashRed = .5; p.awk = Math.min(100, p.awk + 4);
   G.shake = Math.max(G.shake, down ? 9 : 5); G.hitstop = Math.max(G.hitstop, down ? .08 : .05);

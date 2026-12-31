@@ -52,3 +52,6 @@ test('방어가 높으면 덜 아파요 · 장비 차이는 절반만', async ()
 test('그림: 모든 동작을 오류 없이 그려요', async () => {
   for (const [c, j] of [['aren', 'heavy'], ['mujin', 'frenzy'], ['serin', 'xbow']]) await ev(([c, j]) => { duelStart(npc(c, j)); __step(500); G.duel.e.hp = 0; __step(300); G.p.hp = 0; __step(300); }, [c, j]); A.deepEqual(g.errs, []);
 });
+test('신화 효과를 하나씩 껴도 결투가 멈추지 않아요', async () => {
+  const r = await ev(() => { const bad = [], s = slot(), keep = s.eq; for (const m in MYTH_ALL) { s.eq = { wpn: { ...makeGear(20, 3, s.cls, 'wpn'), m } }; try { __seed(9); fight(npc('aren', '')); foeAt(60); const t0 = G.duel.t; run(500, i => { G.p.hp = CFG.player.hp; G.duel.e.hp = G.duel.e.maxHp; if (i % 20 === 0) { keys.clear(); pressed.add(i % 60 ? 'atk' : 'S'); } }); if (G.duel.t >= t0 - 3) bad.push(m + ' 멈춤'); } catch (e) { bad.push(m + ' ' + e.message); } } s.eq = keep; return bad; }); A.deepEqual(r, []);
+});

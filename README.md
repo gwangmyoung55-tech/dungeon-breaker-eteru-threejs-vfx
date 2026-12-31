@@ -16,6 +16,9 @@ HTML5 캔버스 2D 횡스크롤 액션 RPG **던전 브레이커**에 [Eteru-Thr
 |---|---|
 | `index.html` · `js/` · `img/` · `fonts/` | 게임 (공개판과 같은 내용) |
 | `js/etefx.js` · `js/awk.js` | 각성기 효과 그리기 · 직업마다의 연출 |
+| `js/duel_core.js` | 결투장 규칙 · 분신 자료 (화면 없음) |
+| `js/duel.js` | 결투장 싸움: 판 진행 · 분신 움직임 · 그리기 |
+| `js/duelui.js` | 결투장 창 · 서버에 결과 보내기 |
 | `js/bossfx.js` | 보스 공격 효과 (보스를 지켜보며 그리기만 해요) |
 | `js/skillfx.js` | 일반 스킬 효과 (주인공의 스킬 진행을 지켜보며 그리기만 해요) |
 | `img/ete/` | Eteru로 뽑은 도트 효과 그림 |
