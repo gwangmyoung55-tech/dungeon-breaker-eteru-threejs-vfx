@@ -7,6 +7,7 @@ const duErr = r => DU_ERR[r.err] || (r.err === 'server' ? DU_ERR.net : AU_ERR[r.
 const duEl = id => document.getElementById(id), duIsOpen = () => { const e = duEl('du'); return !!e && e.classList.contains('on'); };
 const duBtn = (t, f, cls, off) => { const b = auMk('button', cls || '', t); b.type = 'button'; b.disabled = !!off || DU.busy; b.addEventListener('click', f); return b; };
 function duSay(t, bad) { const m = duEl('duMsg'); m.textContent = t || ''; m.classList.toggle('bad', !!bad); }
+const duOn = () => !!AUME.code && aucOn() && !moveOld();   // Claude 링크에서는 서버에 못 가요 (move.js)
 /* ───────── 열기 · 닫기 ───────── */
 function duOpen() { Object.assign(DU, { tab: 'foe', st: null, err: '' }); keys.clear(); duEl('du').classList.add('on'); duSay(''); sfx('open'); duDraw(); duLoad(); setTimeout(() => { if (duIsOpen()) duEl('du').querySelector('.win').focus(); }, 0); }
 function duClose(quiet) { if (!duIsOpen()) return; duEl('du').classList.remove('on'); if (quiet !== true) sfx('coin'); const g = duEl('game'); if (g) g.focus(); }
@@ -24,7 +25,7 @@ async function duSendAll() {
   }
 }
 async function duLoad() {
-  if (!AUME.code || !aucOn()) return; await duSend(); const r = await auAsk({ op: 'duel' }); if (!duIsOpen()) return;
+  if (!duOn()) return; await duSend(); const r = await auAsk({ op: 'duel' }); if (!duIsOpen()) return;
   if (r.ok) { DU.st = duTidy(r); DU.err = ''; } else DU.err = duErr(r); duDraw();
 }
 // 서버에서 온 것 정리: 이상한 분신 · 줄은 그것만 빼요
@@ -61,14 +62,15 @@ function duFace(f) {   // 서 있는 모습 (그림을 아직 못 읽었으면 �
 }
 function duRow(foe, sub, btn) { return auMk('div', 'rw', null, [duFace(foe.f), auMk('div', 'tx', null, [auMk('b', '', foe.nick), auMk('span', 'dim', `${duJob(foe.f)} Lv${foe.f.lv}${sub ? ' · ' + sub : ''}`)]), btn]); }
 function duDraw() {
-  const S = DU.st, B = duEl('duBody'), op = isOp(), on = !!AUME.code && aucOn();
+  const S = DU.st, B = duEl('duBody'), op = isOp(), on = duOn();
   duEl('duTabs').replaceChildren(...[['foe', '상대'], ['rank', '순위']].map(([k, n]) => duBtn(n, () => { DU.tab = k; sfx('coin'); duDraw(); }, DU.tab === k ? 'on' : '')));
   if (DU.tab === 'rank') { B.replaceChildren(...duRank(S, on)); return; }
   const me = duelSnap(slot()), L = [];
   const put = on ? duBtn(S && S.me.f ? '지금 모습으로 다시 등록' : '지금 모습으로 등록', duPut, 'go', op || !S) : null; if (put) put.id = 'duPut';
   L.push(auMk('div', 'rw me', null, [duFace(me), auMk('div', 'tx', null, [auMk('b', '', '내 캐릭터'), auMk('span', 'dim', `${duJob(me)} Lv${me.lv} · ${op ? '운영자 캐릭터는 등록할 수 없어요' : S && S.me.f ? `등록한 분신: ${duJob(S.me.f)} Lv${S.me.f.lv}` : '등록하면 친구들이 이 모습과 겨뤄요'}`)]), put]));
   L.push(auMk('h3', '', '친구'));
-  if (!on) L.push(auMk('p', 'dim', '경매장 초대 코드로 들어오면 친구와 겨룰 수 있어요'), aucOn() && !op ? duBtn('초대 코드 넣기', () => { duClose(true); auOpen(); }) : null);
+  if (moveOld()) L.push(auMk('p', 'dim', '친구와의 결투는 새 주소에서 열려요'), moveLink());
+  else if (!on) L.push(auMk('p', 'dim', '경매장 초대 코드로 들어오면 친구와 겨룰 수 있어요'), aucOn() && !op ? duBtn('초대 코드 넣기', () => { duClose(true); auOpen(); }) : null);
   else if (DU.err) L.push(auMk('p', 'bad', DU.err), duBtn('다시 해 보기', () => { DU.err = ''; duDraw(); duLoad(); }));
   else if (!S) L.push(auMk('p', 'dim', '친구들을 불러오는 중이에요…'));
   else if (!S.list.length) L.push(auMk('p', 'dim', '아직 등록한 친구가 없어요. 먼저 등록해 두고 친구를 불러 보세요!'));
@@ -79,6 +81,6 @@ function duDraw() {
   B.replaceChildren(...L.filter(Boolean));
 }
 function duRank(S, on) {
-  if (!S) return [auMk('p', 'dim', DU.err || (on ? '순위를 불러오는 중이에요…' : '경매장 초대 코드로 들어오면 순위를 볼 수 있어요'))];
+  if (!S) return [auMk('p', 'dim', DU.err || (on ? '순위를 불러오는 중이에요…' : moveOld() ? '순위는 새 주소에서 볼 수 있어요' : '경매장 초대 코드로 들어오면 순위를 볼 수 있어요'))];
   return [auMk('p', '', `내 승점 ${S.me.pts}점 · ${S.me.w}승 ${S.me.d}무 ${S.me.l}패`), ...(S.rank.length ? S.rank.map((e, i) => auMk('div', 'rw' + (e.mine ? ' me' : ''), null, [auMk('b', 'no', String(i + 1)), auMk('div', 'tx', null, [auMk('b', '', e.nick)]), auMk('span', '', `${e.pts}점 · ${e.w}승`)])) : [auMk('p', 'dim', '아직 결투한 사람이 없어요')]), auMk('p', 'dim', '이기면 3점, 비기면 1점 · 같은 친구와는 하루 세 번까지 승점이 붙어요')];
 }
